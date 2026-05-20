@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full bg-black">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MotorMind - Curadoria Inteligente de Usados</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Heroicons/Lucide icons alternative (pure inline SVG helpers) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#050505',
+            charcoal: '#0F0F11',
+            spotify: '#22D3EE',
+            tesla: '#06B6D4',
+            stars: '#FACC15',
+            slateMuted: '#8E9196',
+            cardBorder: 'rgba(255, 255, 255, 0.10)',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style type="text/css">
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #050505;
+      color: #000000;
+    }
+    .text-glow-spotify {
+      text-shadow: 0 0 12px rgba(34, 211, 238, 0.4);
+    }
+    /* Hide scrollbar for Chrome, Safari and Opera */
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+    /* Hide scrollbar for IE, Edge and Firefox */
+    .no-scrollbar {
+        -ms-overflow-style: none;  /* IE and Edge */
+        scrollbar-width: none;  /* Firefox */
+    }
+  </style>
+</head>
+<body class="h-full bg-obsidian text-white selection:bg-spotify selection:text-black">
+
+  <div id="app" class="min-h-screen flex flex-col max-w-lg mx-auto border-x border-cardBorder bg-obsidian shadow-2xl relative">
+    
+    <!-- Top Brand Header Bar -->
+    <header class="sticky top-0 z-50 bg-obsidian/90 backdrop-blur-md border-b border-cardBorder px-4 py-3.5">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="flex items-center space-x-1">
+            <span class="font-display font-black text-2xl tracking-tighter text-spotify text-glow-spotify">MOTOR</span>
+            <span class="font-display font-black text-2xl tracking-tighter text-white">MIND</span>
+          </div>
+          <span class="block text-[8px] font-extrabold tracking-[0.16em] text-slateMuted uppercase">Curadoria Inteligente de Usados</span>
+        </div>
+        
+        <!-- Smart Reset button -->
+        <button id="resetBtn" class="flex items-center space-x-1 text-slateMuted hover:text-white px-2.5 py-1.5 rounded-lg border border-transparent hover:border-cardBorder bg-charcoal/50 text-xs font-bold transition-all duration-200">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 15H19" />
+          </svg>
+          <span>Resetar</span>
+        </button>
+      </div>
+
+      <!-- Quick Download Highlight Widget -->
+      <div class="mt-3.5 bg-gradient-to-r from-spotify/20 to-tesla/25 border border-spotify/30 rounded-xl p-3 flex items-center justify-between shadow-lg">
+        <div class="flex items-center space-x-2.5">
+          <div class="bg-spotify/20 text-spotify p-1.5 rounded-lg border border-spotify/30">
+            <svg class="w-5 h-5 text-spotify" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div>
+            <strong class="block text-xs font-bold text-white leading-tight">Quer rodar no celular?</strong>
+            <span class="text-[10px] text-slateMuted leading-tight">Baixe a versão nativa Android</span>
+          </div>
+        </div>
+        <a href="/motormind.apk" class="flex items-center space-x-1.5 px-3 py-1.5 bg-spotify text-obsidian rounded-lg hover:bg-white text-xs font-black tracking-tight transition-all duration-200 shadow-md">
+          <svg class="w-3.5 h-3.5 stroke-[3]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>BAIXAR APK</span>
+        </a>
+      </div>
+
+      <!-- Search query & Toggle panels -->
+      <div class="mt-3 flex items-center space-x-2">
+        <div class="relative flex-1">
+          <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <svg class="w-4 h-4 text-slateMuted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </span>
+          <input type="text" id="searchInput" placeholder="Buscar marca, modelo..." class="w-full h-11 pl-9 pr-8 bg-charcoal border border-cardBorder focus:border-spotify rounded-xl text-sm text-white placeholder-slateMuted font-medium focus:ring-0 outline-none transition-all duration-150">
+          <button id="clearSearchBtn" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slateMuted hover:text-white hidden">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <button id="togglePrioritiesBtn" class="h-11 w-11 flex items-center justify-center rounded-xl bg-spotify/15 border border-spotify text-spotify transition-all duration-200">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <button id="toggleFiltersBtn" class="h-11 w-11 flex items-center justify-center rounded-xl bg-charcoal border border-cardBorder text-white transition-all duration-200 hover:border-tesla">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 overflow-y-auto px-4 py-4 space-y-4 no-scrollbar">
+
+      <!-- Hero Heading -->
+      <div id="heroWelcome" class="py-2.5">
+        <h1 class="font-display font-black text-4xl leading-[1.05] tracking-tight">SUA PRÓXIMA<br><span class="text-white">CONQUISTA.</span></h1>
+        <p class="mt-2 text-xs font-semibold text-slateMuted leading-relaxed">Curadoria inteligente baseada no seu perfil de direção, prioridades e orçamento.</p>
+      </div>
+
+      <!-- PRIORITIES PANEL (Priority Sliders) -->
+      <section id="prioritiesSection" class="bg-charcoal border border-cardBorder rounded-2xl p-4 transition-all duration-200">
+        <div class="flex items-center justify-between pb-3 border-b border-cardBorder mb-4">
+          <h2 class="text-[10px] font-black tracking-wider text-white uppercase">O que você prioriza no veículo?</h2>
+          <span class="text-[10px] text-spotify font-extrabold tracking-tight uppercase">Tempo Real</span>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Comfort -->
+          <div class="slider-group" data-key="comfort">
+            <div class="flex justify-between items-center text-xs font-semibold mb-1.5">
+              <span class="text-white">Conforto Geral</span>
+              <span class="priority-label text-slateMuted font-bold text-[10px] bg-obsidian/65 px-2 py-0.5 rounded border border-cardBorder">Média</span>
+            </div>
+            <div class="flex space-x-1 select-blocks" data-key="comfort" data-val="3">
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="1"></div>
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="2"></div>
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="3"></div>
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="4"></div>
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="5"></div>
+            </div>
+          </div>
+
+          <!-- Fuel -->
+          <div class="slider-group" data-key="fuel">
+            <div class="flex justify-between items-center text-xs font-semibold mb-1.5">
+              <span class="text-white">Economia/Consumo</span>
+              <span class="priority-label text-slateMuted font-bold text-[10px] bg-obsidian/65 px-2 py-0.5 rounded border border-cardBorder">Média</span>
+            </div>
+            <div class="flex space-x-1 select-blocks" data-key="fuel" data-val="3">
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="1"></div>
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="2"></div>
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="3"></div>
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="4"></div>
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="5"></div>
+            </div>
+          </div>
+
+          <!-- Safety -->
+          <div class="slider-group" data-key="safety">
+            <div class="flex justify-between items-center text-xs font-semibold mb-1.5">
+              <span class="text-white">Segurança Física</span>
+              <span class="priority-label text-slateMuted font-bold text-[10px] bg-obsidian/65 px-2 py-0.5 rounded border border-cardBorder">Média</span>
+            </div>
+            <div class="flex space-x-1 select-blocks" data-key="safety" data-val="3">
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="1 font-bold"></div>
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="2"></div>
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="3"></div>
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="4"></div>
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="5"></div>
+            </div>
+          </div>
+
+          <!-- Tech -->
+          <div class="slider-group" data-key="tech">
+            <div class="flex justify-between items-center text-xs font-semibold mb-1.5">
+              <span class="text-white">Tecnologia Embarcada</span>
+              <span class="priority-label text-slateMuted font-bold text-[10px] bg-obsidian/65 px-2 py-0.5 rounded border border-cardBorder">Média</span>
+            </div>
+            <div class="flex space-x-1 select-blocks" data-key="tech" data-val="3">
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="1"></div>
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="2"></div>
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="3"></div>
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="4"></div>
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="5"></div>
+            </div>
+          </div>
+
+          <!-- Maintenance -->
+          <div class="slider-group" data-key="maint">
+            <div class="flex justify-between items-center text-xs font-semibold mb-1.5">
+              <span class="text-white">Manutenção Acessível</span>
+              <span class="priority-label text-slateMuted font-bold text-[10px] bg-obsidian/65 px-2 py-0.5 rounded border border-cardBorder">Média</span>
+            </div>
+            <div class="flex space-x-1 select-blocks" data-key="maint" data-val="3">
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="1"></div>
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="2"></div>
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="3"></div>
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="4"></div>
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="5"></div>
+            </div>
+          </div>
+
+          <!-- Beauty -->
+          <div class="slider-group" data-key="beauty">
+            <div class="flex justify-between items-center text-xs font-semibold mb-1.5">
+              <span class="text-white">Aparência & Design</span>
+              <span class="priority-label text-slateMuted font-bold text-[10px] bg-obsidian/65 px-2 py-0.5 rounded border border-cardBorder">Média</span>
+            </div>
+            <div class="flex space-x-1 select-blocks" data-key="beauty" data-val="3">
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="1"></div>
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="2"></div>
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="3"></div>
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="4"></div>
+              <div class="weight-block flex-1 h-8 rounded border border-cardBorder cursor-pointer transition-all duration-100" data-index="5"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXPLICIT HARD FILTERS (Collapsible) -->
+      <section id="filtersSection" class="bg-charcoal border border-cardBorder rounded-2xl p-4 hidden transition-all duration-200">
+        <div class="flex items-center pb-3 border-b border-cardBorder mb-4 space-x-2">
+          <div class="w-1.5 h-1.5 bg-tesla rounded-full animate-pulse"></div>
+          <h2 class="text-[10px] font-black tracking-wider text-white uppercase">Filtros objetivos de mercado</h2>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Transmission Selector -->
+          <div>
+            <label class="block text-[11px] text-slateMuted font-bold mb-2">CÂMBIO</label>
+            <div class="flex gap-1 bg-obsidian p-1 rounded-xl border border-cardBorder">
+              <button data-transmission="Todos" class="flex-1 py-2 text-xs font-bold rounded-lg bg-tesla text-white transition-all">Todos</button>
+              <button data-transmission="Manual" class="flex-1 py-2 text-xs font-bold rounded-lg text-slateMuted hover:text-white transition-all">Manual</button>
+              <button data-transmission="Automático" class="flex-1 py-2 text-xs font-bold rounded-lg text-slateMuted hover:text-white transition-all">Autom.</button>
+            </div>
+          </div>
+
+          <!-- Fuel Selector -->
+          <div>
+            <label class="block text-[11px] text-slateMuted font-bold mb-2">COMBUSTÍVEL</label>
+            <div class="flex gap-1 bg-obsidian p-1 rounded-xl border border-cardBorder">
+              <button data-fuel="Todos" class="flex-1 py-2 text-xs font-bold rounded-lg bg-tesla text-white transition-all">Todos</button>
+              <button data-fuel="Flex" class="flex-1 py-2 text-xs font-bold rounded-lg text-slateMuted hover:text-white transition-all">Flex</button>
+              <button data-fuel="Gasolina" class="flex-1 py-2 text-xs font-bold rounded-lg text-slateMuted hover:text-white transition-all">Gas.</button>
+            </div>
+          </div>
+
+          <!-- Max Price Slider -->
+          <div>
+            <div class="flex justify-between items-center text-xs font-semibold mb-2">
+              <span class="text-slateMuted font-medium text-[11px] uppercase">Preço Máximo</span>
+              <span id="priceLabel" class="text-tesla font-mono font-bold text-sm">R$ 110.000</span>
+            </div>
+            <input type="range" id="priceSlider" min="15000" max="110000" value="110000" class="w-full accent-tesla bg-obsidian rounded-lg appearance-none h-1.5 cursor-pointer">
+          </div>
+
+          <!-- Min Year Slider -->
+          <div>
+            <div class="flex justify-between items-center text-xs font-semibold mb-2">
+              <span class="text-slateMuted font-medium text-[11px] uppercase">Ano Mínimo</span>
+              <span id="yearLabel" class="text-tesla font-mono font-bold text-sm">A partir de 2005</span>
+            </div>
+            <input type="range" id="yearSlider" min="2005" max="2021" step="1" value="2005" class="w-full accent-tesla bg-obsidian rounded-lg appearance-none h-1.5 cursor-pointer">
+          </div>
+        </div>
+      </section>
+
+      <!-- RESULTS COUNT HEADER -->
+      <section class="flex items-center justify-between py-1.5">
+        <span id="resultsCount" class="text-xs font-extrabold text-slateMuted uppercase tracking-wider">0 carros encontrados</span>
+        <div id="activeFiltersIndicator" class="flex items-center space-x-1.5 bg-tesla/10 border border-tesla/25 px-2.5 py-1 rounded-full hidden">
+          <span class="w-1.5 h-1.5 rounded-full bg-tesla"></span>
+          <span class="text-[9px] font-black tracking-tight text-tesla uppercase">Filtros Ativos</span>
+        </div>
+      </section>
+
+      <!-- RESULTS LIST CONTAINER -->
+      <section id="vehicleList" class="space-y-4">
+        <!-- JS injects dynamic recommendation cards here -->
+      </section>
+
+    </main>
+
+    <!-- Footer static bar in viewport -->
+    <footer class="text-center py-4 border-t border-cardBorder bg-charcoal text-[10px] text-slateMuted space-y-1">
+      <p>Desenvolvido com Node.js + Kotlin Jetpack Compose</p>
+      <p>© 2026 MotorMind — Curadoria Automotiva de Alta Performance</p>
+    </footer>
+
+  </div>
+
+  <!-- Real-time database and app logics -->
+  <script>
+    // Copy vector data exactly from VehiclesData.kt
+    const vehicles = [
+      {
+        vehicleId: "toyota-etios-xls-2016",
+        brand: "Toyota",
+        model: "Etios Hatch",
+        trim: "XLS 1.5 Flex",
+        category: "hatch",
+        yearModel: 2016,
+        yearFabrication: 2015,
+        fuel: "flex",
+        transmission: "manual",
+        doors: 4,
+        airConditioning: true,
+        electricWindows: true,
+        electricLocks: true,
+        airbags: true,
+        abs: true,
+        multimedia: true,
+        reverseCamera: false,
+        parkingSensor: true,
+        tractionControl: false,
+        stabilityControl: false,
+        leatherSeats: true,
+        comfortScore: 75,
+        safetyScore: 72,
+        maintenanceCostScore: 90,
+        fuelCostScore: 84,
+        beautyScore: 55,
+        technologyScore: 62,
+        reliabilityScore: 96,
+        resaleScore: 90,
+        cityUseScore: 91,
+        roadTripScore: 72,
+        familyUseScore: 74,
+        firstCarScore: 93,
+        fipePrice: 51000,
+        askingPrice: 49900,
+        priceDiffVsFipe: -1100,
+        mileage: 92000,
+        region: "São Paulo - SP",
+        source: "Webmotors",
+        imageUrl: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=500&q=80"
+      },
+      {
+        vehicleId: "chevrolet-onix-ltz-2018",
+        brand: "Chevrolet",
+        model: "Onix G1",
+        trim: "LTZ 1.4 Flex Aut.",
+        category: "hatch",
+        yearModel: 2018,
+        yearFabrication: 2017,
+        fuel: "flex",
+        transmission: "automatic",
+        doors: 4,
+        airConditioning: true,
+        electricWindows: true,
+        electricLocks: true,
+        airbags: true,
+        abs: true,
+        multimedia: true,
+        reverseCamera: true,
+        parkingSensor: true,
+        tractionControl: false,
+        stabilityControl: false,
+        leatherSeats: false,
+        comfortScore: 76,
+        safetyScore: 68,
+        maintenanceCostScore: 85,
+        fuelCostScore: 76,
+        beautyScore: 75,
+        technologyScore: 74,
+        reliabilityScore: 88,
+        resaleScore: 96,
+        cityUseScore: 90,
+        roadTripScore: 72,
+        familyUseScore: 65,
+        firstCarScore: 92,
+        fipePrice: 59500,
+        askingPrice: 58000,
+        priceDiffVsFipe: -1500,
+        mileage: 82000,
+        region: "Campinas - SP",
+        source: "OLX",
+        imageUrl: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=500&q=80"
+      },
+      {
+        vehicleId: "peugeot-208-griffe-2017",
+        brand: "Peugeot",
+        model: "208 G1",
+        trim: "Griffe 1.6 Flex Aut.",
+        category: "premium",
+        yearModel: 2017,
+        yearFabrication: 2017,
+        fuel: "flex",
+        transmission: "automatic",
+        doors: 4,
+        airConditioning: true,
+        electricWindows: true,
+        electricLocks: true,
+        airbags: true,
+        abs: true,
+        multimedia: true,
+        reverseCamera: true,
+        parkingSensor: true,
+        tractionControl: false,
+        stabilityControl: false,
+        leatherSeats: true,
+        comfortScore: 82,
+        safetyScore: 75,
+        maintenanceCostScore: 70,
+        fuelCostScore: 72,
+        beautyScore: 86,
+        technologyScore: 82,
+        reliabilityScore: 80,
+        resaleScore: 72,
+        cityUseScore: 85,
+        roadTripScore: 78,
+        familyUseScore: 64,
+        firstCarScore: 78,
+        fipePrice: 51000,
+        askingPrice: 49000,
+        priceDiffVsFipe: -2000,
+        mileage: 79000,
+        region: "Curitiba - PR",
+        source: "iCarros",
+        imageUrl: "https://images.unsplash.com/photo-1619767886558-efdc259cde1a?w=500&q=80"
+      },
+      {
+        vehicleId: "hyundai-hb20-premium-2016",
+        brand: "Hyundai",
+        model: "HB20 G1",
+        trim: "Premium 1.6 Flex Aut.",
+        category: "hatch",
+        yearModel: 2016,
+        yearFabrication: 2015,
+        fuel: "flex",
+        transmission: "automatic",
+        doors: 4,
+        airConditioning: true,
+        electricWindows: true,
+        electricLocks: true,
+        airbags: true,
+        abs: true,
+        multimedia: true,
+        reverseCamera: false,
+        parkingSensor: true,
+        tractionControl: false,
+        stabilityControl: false,
+        leatherSeats: true,
+        comfortScore: 78,
+        safetyScore: 70,
+        maintenanceCostScore: 82,
+        fuelCostScore: 70,
+        beautyScore: 80,
+        technologyScore: 72,
+        reliabilityScore: 92,
+        resaleScore: 94,
+        cityUseScore: 88,
+        roadTripScore: 75,
+        familyUseScore: 62,
+        firstCarScore: 86,
+        fipePrice: 54000,
+        askingPrice: 54900,
+        priceDiffVsFipe: 900,
+        mileage: 95000,
+        region: "Belo Horizonte - MG",
+        source: "Webmotors",
+        imageUrl: "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?w=500&q=80"
+      },
+      {
+        vehicleId: "renault-sandero-stepway-2018",
+        brand: "Renault",
+        model: "Sandero G2",
+        trim: "Stepway 1.6 Flex manual",
+        category: "urban",
+        yearModel: 2018,
+        yearFabrication: 2018,
+        fuel: "flex",
+        transmission: "manual",
+        doors: 4,
+        airConditioning: true,
+        electricWindows: true,
+        electricLocks: true,
+        airbags: true,
+        abs: true,
+        multimedia: true,
+        reverseCamera: true,
+        parkingSensor: true,
+        tractionControl: false,
+        stabilityControl: false,
+        leatherSeats: false,
+        comfortScore: 78,
+        safetyScore: 68,
+        maintenanceCostScore: 82,
+        fuelCostScore: 74,
+        beautyScore: 76,
+        technologyScore: 68,
+        reliabilityScore: 86,
+        resaleScore: 84,
+        cityUseScore: 84,
+        roadTripScore: 74,
+        familyUseScore: 78,
+        firstCarScore: 84,
+        fipePrice: 56000,
+        askingPrice: 55000,
+        priceDiffVsFipe: -1000,
+        mileage: 83000,
+        region: "Rio de Janeiro - RJ",
+        source: "OLX",
+        imageUrl: "https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?w=500&q=80"
+      },
+      {
+        vehicleId: "honda-fit-ex-2013",
+        brand: "Honda",
+        model: "Fit G2",
+        trim: "EX 1.5 Flex Aut.",
+        category: "hatch",
+        yearModel: 2013,
+        yearFabrication: 2013,
+        fuel: "flex",
+        transmission: "automatic",
+        doors: 4,
+        airConditioning: true,
+        electricWindows: true,
+        electricLocks: true,
+        airbags: true,
+        abs: true,
+        multimedia: false,
+        reverseCamera: false,
+        parkingSensor: true,
+        tractionControl: false,
+        stabilityControl: false,
+        leatherSeats: false,
+        comfortScore: 82,
+        safetyScore: 74,
+        maintenanceCostScore: 82,
+        fuelCostScore: 75,
+        beautyScore: 72,
+        technologyScore: 58,
+        reliabilityScore: 97,
+        resaleScore: 94,
+        cityUseScore: 93,
+        roadTripScore: 76,
+        familyUseScore: 86,
+        firstCarScore: 90,
+        fipePrice: 49000,
+        askingPrice: 51000,
+        priceDiffVsFipe: 2000,
+        mileage: 125000,
+        region: "São Paulo - SP",
+        source: "Webmotors",
+        imageUrl: "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=500&q=80"
+      },
+      {
+        vehicleId: "chevrolet-spin-premier-2020",
+        brand: "Chevrolet",
+        model: "Spin",
+        trim: "Premier 1.8 Flex Aut. 7S",
+        category: "family",
+        yearModel: 2020,
+        yearFabrication: 2019,
+        fuel: "flex",
+        transmission: "automatic",
+        doors: 4,
+        airConditioning: true,
+        electricWindows: true,
+        electricLocks: true,
+        airbags: true,
+        abs: true,
+        multimedia: true,
+        reverseCamera: true,
+        parkingSensor: true,
+        tractionControl: true,
+        stabilityControl: true,
+        leatherSeats: true,
+        comfortScore: 84,
+        safetyScore: 75,
+        maintenanceCostScore: 80,
+        fuelCostScore: 62,
+        beautyScore: 62,
+        technologyScore: 74,
+        reliabilityScore: 91,
+        resaleScore: 90,
+        cityUseScore: 74,
+        roadTripScore: 82,
+        familyUseScore: 98,
+        firstCarScore: 62,
+        fipePrice: 79000,
+        askingPrice: 77500,
+        priceDiffVsFipe: -1500,
+        mileage: 68000,
+        region: "Porto Alegre - RS",
+        source: "iCarros",
+        imageUrl: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=500&q=80"
+      },
+      {
+        vehicleId: "kia-sorento-ex-2015",
+        brand: "Kia",
+        model: "Sorento",
+        trim: "EX 2.4 Gasolina Aut.",
+        category: "premium",
+        yearModel: 2015,
+        yearFabrication: 2014,
+        fuel: "gasoline",
+        transmission: "automatic",
+        doors: 4,
+        airConditioning: true,
+        electricWindows: true,
+        electricLocks: true,
+        airbags: true,
+        abs: true,
+        multimedia: true,
+        reverseCamera: true,
+        parkingSensor: true,
+        tractionControl: true,
+        stabilityControl: true,
+        leatherSeats: true,
+        comfortScore: 90,
+        safetyScore: 88,
+        maintenanceCostScore: 45,
+        fuelCostScore: 40,
+        beautyScore: 84,
+        technologyScore: 78,
+        reliabilityScore: 85,
+        resaleScore: 74,
+        cityUseScore: 60,
+        roadTripScore: 90,
+        familyUseScore: 94,
+        firstCarScore: 42,
+        fipePrice: 86000,
+        askingPrice: 83900,
+        priceDiffVsFipe: -2100,
+        mileage: 118000,
+        region: "Florianópolis - SC",
+        source: "OLX",
+        imageUrl: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=500&q=80"
+      },
+      {
+        vehicleId: "renault-clio-expression-2014",
+        brand: "Renault",
+        model: "Clio",
+        trim: "Expression 1.0 16V D4D Flex",
+        category: "economical",
+        yearModel: 2014,
+        yearFabrication: 2013,
+        fuel: "flex",
+        transmission: "manual",
+        doors: 4,
+        airConditioning: true,
+        electricWindows: true,
+        electricLocks: true,
+        airbags: true,
+        abs: true,
+        multimedia: false,
+        reverseCamera: false,
+        parkingSensor: false,
+        tractionControl: false,
+        stabilityControl: false,
+        leatherSeats: false,
+        comfortScore: 58,
+        safetyScore: 55,
+        maintenanceCostScore: 94,
+        fuelCostScore: 90,
+        beautyScore: 58,
+        technologyScore: 42,
+        reliabilityScore: 88,
+        resaleScore: 82,
+        cityUseScore: 92,
+        roadTripScore: 55,
+        familyUseScore: 50,
+        firstCarScore: 96,
+        fipePrice: 27000,
+        askingPrice: 25900,
+        priceDiffVsFipe: -1100,
+        mileage: 134000,
+        region: "Curitiba - PR",
+        source: "OLX",
+        imageUrl: "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=500&q=80"
+      },
+      {
+        vehicleId: "chevrolet-celta-super-2005",
+        brand: "Chevrolet",
+        model: "Celta G1",
+        trim: "Super 1.0 VHC Flex",
+        category: "economical",
+        yearModel: 2005,
+        yearFabrication: 2005,
+        fuel: "flex",
+        transmission: "manual",
+        doors: 2,
+        airConditioning: false,
+        electricWindows: false,
+        electricLocks: false,
+        airbags: false,
+        abs: false,
+        multimedia: false,
+        reverseCamera: false,
+        parkingSensor: false,
+        tractionControl: false,
+        stabilityControl: false,
+        leatherSeats: false,
+        comfortScore: 45,
+        safetyScore: 30,
+        maintenanceCostScore: 98,
+        fuelCostScore: 85,
+        beautyScore: 50,
+        technologyScore: 25,
+        reliabilityScore: 94,
+        resaleScore: 92,
+        cityUseScore: 90,
+        roadTripScore: 48,
+        familyUseScore: 40,
+        firstCarScore: 98,
+        fipePrice: 16500,
+        askingPrice: 16800,
+        priceDiffVsFipe: 300,
+        mileage: 180000,
+        region: "São Paulo - SP",
+        source: "OLX",
+        imageUrl: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=500&q=80"
+      },
+      {
+        vehicleId: "nissan-march-sv-2016",
+        brand: "Nissan",
+        model: "March",
+        trim: "SV 1.6 16V Flex",
+        category: "urban",
+        yearModel: 2016,
+        yearFabrication: 2015,
+        fuel: "flex",
+        transmission: "manual",
+        doors: 4,
+        airConditioning: true,
+        electricWindows: true,
+        electricLocks: true,
+        airbags: true,
+        abs: true,
+        multimedia: true,
+        reverseCamera: false,
+        parkingSensor: true,
+        tractionControl: false,
+        stabilityControl: false,
+        leatherSeats: false,
+        comfortScore: 72,
+        safetyScore: 68,
+        maintenanceCostScore: 88,
+        fuelCostScore: 84,
+        beautyScore: 68,
+        technologyScore: 66,
+        reliabilityScore: 91,
+        resaleScore: 86,
+        cityUseScore: 94,
+        roadTripScore: 68,
+        familyUseScore: 58,
+        firstCarScore: 95,
+        fipePrice: 43500,
+        askingPrice: 42000,
+        priceDiffVsFipe: -1500,
+        mileage: 96000,
+        region: "Campinas - SP",
+        source: "Webmotors",
+        imageUrl: "https://images.unsplash.com/photo-1553440569-bcc63803a83d?w=500&q=80"
+      },
+      {
+        vehicleId: "fiat-mobi-like-2020",
+        brand: "Fiat",
+        model: "Mobi",
+        trim: "Like 1.0 Fire Flex",
+        category: "economical",
+        yearModel: 2020,
+        yearFabrication: 2020,
+        fuel: "flex",
+        transmission: "manual",
+        doors: 4,
+        airConditioning: true,
+        electricWindows: true,
+        electricLocks: true,
+        airbags: true,
+        abs: true,
+        multimedia: false,
+        reverseCamera: false,
+        parkingSensor: false,
+        tractionControl: false,
+        stabilityControl: false,
+        leatherSeats: false,
+        comfortScore: 60,
+        safetyScore: 58,
+        maintenanceCostScore: 95,
+        fuelCostScore: 86,
+        beautyScore: 63,
+        technologyScore: 45,
+        reliabilityScore: 90,
+        resaleScore: 90,
+        cityUseScore: 95,
+        roadTripScore: 56,
+        familyUseScore: 48,
+        firstCarScore: 97,
+        fipePrice: 44000,
+        askingPrice: 42500,
+        priceDiffVsFipe: -1500,
+        mileage: 62000,
+        region: "Belo Horizonte - MG",
+        source: "Webmotors",
+        imageUrl: "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?w=500&q=80"
+      },
+      {
+        vehicleId: "renault-kwid-intense-2021",
+        brand: "Renault",
+        model: "Kwid",
+        trim: "Intense 1.0 Flex",
+        category: "economical",
+        yearModel: 2021,
+        yearFabrication: 2020,
+        fuel: "flex",
+        transmission: "manual",
+        doors: 4,
+        airConditioning: true,
+        electricWindows: true,
+        electricLocks: true,
+        airbags: true,
+        abs: true,
+        multimedia: true,
+        reverseCamera: true,
+        parkingSensor: false,
+        tractionControl: false,
+        stabilityControl: false,
+        leatherSeats: false,
+        comfortScore: 62,
+        safetyScore: 62,
+        maintenanceCostScore: 92,
+        fuelCostScore: 91,
+        beautyScore: 65,
+        technologyScore: 68,
+        reliabilityScore: 84,
+        resaleScore: 88,
+        cityUseScore: 94,
+        roadTripScore: 58,
+        familyUseScore: 52,
+        firstCarScore: 96,
+        fipePrice: 45000,
+        askingPrice: 43900,
+        priceDiffVsFipe: -1100,
+        mileage: 51000,
+        region: "Porto Alegre - RS",
+        source: "OLX",
+        imageUrl: "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?w=500&q=80"
+      },
+      {
+        vehicleId: "toyota-prius-hybrid-2018",
+        brand: "Toyota",
+        model: "Prius",
+        trim: "1.8 Hybrid CVT",
+        category: "premium",
+        yearModel: 2018,
+        yearFabrication: 2017,
+        fuel: "flex",
+        transmission: "cvt",
+        doors: 4,
+        airConditioning: true,
+        electricWindows: true,
+        electricLocks: true,
+        airbags: true,
+        abs: true,
+        multimedia: true,
+        reverseCamera: true,
+        parkingSensor: true,
+        tractionControl: true,
+        stabilityControl: true,
+        leatherSeats: true,
+        comfortScore: 88,
+        safetyScore: 92,
+        maintenanceCostScore: 65,
+        fuelCostScore: 98,
+        beautyScore: 60,
+        technologyScore: 88,
+        reliabilityScore: 97,
+        resaleScore: 75,
+        cityUseScore: 95,
+        roadTripScore: 84,
+        familyUseScore: 82,
+        firstCarScore: 68,
+        fipePrice: 94000,
+        askingPrice: 95900,
+        priceDiffVsFipe: 1900,
+        mileage: 78000,
+        region: "São Paulo - SP",
+        source: "iCarros",
+        imageUrl: "https://images.unsplash.com/photo-1563720223185-11003d516935?w=500&q=80"
+      },
+      {
+        vehicleId: "lexus-ct200h-luxury-2016",
+        brand: "Lexus",
+        model: "CT200h",
+        trim: "Luxury 1.8 Hybrid CVT",
+        category: "premium",
+        yearModel: 2016,
+        yearFabrication: 2015,
+        fuel: "gasoline",
+        transmission: "cvt",
+        doors: 4,
+        airConditioning: true,
+        electricWindows: true,
+        electricLocks: true,
+        airbags: true,
+        abs: true,
+        multimedia: true,
+        reverseCamera: true,
+        parkingSensor: true,
+        tractionControl: true,
+        stabilityControl: true,
+        leatherSeats: true,
+        comfortScore: 90,
+        safetyScore: 90,
+        maintenanceCostScore: 58,
+        fuelCostScore: 94,
+        beautyScore: 82,
+        technologyScore: 82,
+        reliabilityScore: 96,
+        resaleScore: 70,
+        cityUseScore: 93,
+        roadTripScore: 85,
+        familyUseScore: 75,
+        firstCarScore: 65,
+        fipePrice: 88000,
+        askingPrice: 86900,
+        priceDiffVsFipe: -1100,
+        mileage: 89000,
+        region: "São Paulo - SP",
+        source: "Webmotors",
+        imageUrl: "https://images.unsplash.com/photo-1502877338535-766e1452684a?w=500&q=80"
+      },
+      {
+        vehicleId: "chevrolet-vectra-gt-2011",
+        brand: "Chevrolet",
+        model: "Vectra GT",
+        trim: "GT-X 2.0 Flex Aut.",
+        category: "hatch",
+        yearModel: 2011,
+        yearFabrication: 2010,
+        fuel: "flex",
+        transmission: "automatic",
+        doors: 4,
+        airConditioning: true,
+        electricWindows: true,
+        electricLocks: true,
+        airbags: true,
+        abs: true,
+        multimedia: false,
+        reverseCamera: false,
+        parkingSensor: true,
+        tractionControl: false,
+        stabilityControl: false,
+        leatherSeats: true,
+        comfortScore: 82,
+        safetyScore: 70,
+        maintenanceCostScore: 75,
+        fuelCostScore: 45,
+        beautyScore: 85,
+        technologyScore: 50,
+        reliabilityScore: 86,
+        resaleScore: 80,
+        cityUseScore: 68,
+        roadTripScore: 82,
+        familyUseScore: 76,
+        firstCarScore: 70,
+        fipePrice: 38500,
+        askingPrice: 39900,
+        priceDiffVsFipe: 1400,
+        mileage: 145000,
+        region: "Ribeirão Preto - SP",
+        source: "OLX",
+        imageUrl: "https://images.unsplash.com/photo-1617788138017-80ad40651399?w=500&q=80"
+      },
+      {
+        vehicleId: "audi-a3-sedan-2017",
+        brand: "Audi",
+        model: "A3",
+        trim: "Sedan Attraction 1.4 TFSI S-tronic",
+        category: "premium",
+        yearModel: 2017,
+        yearFabrication: 2016,
+        fuel: "flex",
+        transmission: "automatic",
+        doors: 4,
+        airConditioning: true,
+        electricWindows: true,
+        electricLocks: true,
+        airbags: true,
+        abs: true,
+        multimedia: true,
+        reverseCamera: false,
+        parkingSensor: true,
+        tractionControl: true,
+        stabilityControl: true,
+        leatherSeats: true,
+        comfortScore: 88,
+        safetyScore: 90,
+        maintenanceCostScore: 50,
+        fuelCostScore: 80,
+        beautyScore: 90,
+        technologyScore: 84,
+        reliabilityScore: 82,
+        resaleScore: 80,
+        cityUseScore: 80,
+        roadTripScore: 88,
+        familyUseScore: 82,
+        firstCarScore: 55,
+        fipePrice: 82000,
+        askingPrice: 84900,
+        priceDiffVsFipe: 2900,
+        mileage: 82000,
+        region: "São Paulo - SP",
+        source: "Webmotors",
+        imageUrl: "https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?w=500&q=80"
+      },
+      {
+        vehicleId: "toyota-corolla-xei-2018-1",
+        brand: "Toyota",
+        model: "Corolla",
+        trim: "XEi 2.0 Dual VVT-i",
+        category: "sedan",
+        yearModel: 2018,
+        yearFabrication: 2017,
+        fuel: "flex",
+        transmission: "automatic",
+        doors: 4,
+        airConditioning: true,
+        electricWindows: true,
+        electricLocks: true,
+        airbags: true,
+        abs: true,
+        multimedia: true,
+        reverseCamera: true,
+        parkingSensor: true,
+        tractionControl: true,
+        stabilityControl: true,
+        leatherSeats: true,
+        comfortScore: 90,
+        safetyScore: 92,
+        maintenanceCostScore: 75,
+        fuelCostScore: 68,
+        beautyScore: 80,
+        technologyScore: 74,
+        reliabilityScore: 98,
+        resaleScore: 97,
+        cityUseScore: 78,
+        roadTripScore: 92,
+        familyUseScore: 90,
+        firstCarScore: 60,
+        fipePrice: 98000,
+        askingPrice: 99500,
+        priceDiffVsFipe: 1500,
+        mileage: 84000,
+        region: "Belo Horizonte - MG",
+        source: "Webmotors",
+        imageUrl: "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=500&q=80"
+      },
+      {
+        vehicleId: "honda-civic-lxr-2016-1",
+        brand: "Honda",
+        model: "Civic",
+        trim: "LXR 2.0 Flex",
+        category: "sedan",
+        yearModel: 2016,
+        yearFabrication: 2015,
+        fuel: "flex",
+        transmission: "automatic",
+        doors: 4,
+        airConditioning: true,
+        electricWindows: true,
+        electricLocks: true,
+        airbags: true,
+        abs: true,
+        multimedia: true,
+        reverseCamera: true,
+        parkingSensor: false,
+        tractionControl: true,
+        stabilityControl: true,
+        leatherSeats: true,
+        comfortScore: 85,
+        safetyScore: 80,
+        maintenanceCostScore: 65,
+        fuelCostScore: 55,
+        beautyScore: 82,
+        technologyScore: 70,
+        reliabilityScore: 95,
+        resaleScore: 92,
+        cityUseScore: 75,
+        roadTripScore: 88,
+        familyUseScore: 85,
+        firstCarScore: 65,
+        fipePrice: 78000,
+        askingPrice: 80000,
+        priceDiffVsFipe: 2000,
+        mileage: 98000,
+        region: "São Paulo - SP",
+        source: "Webmotors",
+        imageUrl: "https://images.unsplash.com/photo-1606016159991-dfe4f2746ad5?w=500&q=80"
+      },
+      {
+        vehicleId: "jeep-compass-longitude-2019-1",
+        brand: "Jeep",
+        model: "Compass",
+        trim: "Longitude 2.0",
+        category: "suv",
+        yearModel: 2019,
+        yearFabrication: 2019,
+        fuel: "flex",
+        transmission: "automatic",
+        doors: 4,
+        airConditioning: true,
+        electricWindows: true,
+        electricLocks: true,
+        airbags: true,
+        abs: true,
+        multimedia: true,
+        reverseCamera: true,
+        parkingSensor: true,
+        tractionControl: true,
+        stabilityControl: true,
+        leatherSeats: true,
+        comfortScore: 88,
+        safetyScore: 85,
+        maintenanceCostScore: 55,
+        fuelCostScore: 45,
+        beautyScore: 88,
+        technologyScore: 80,
+        reliabilityScore: 80,
+        resaleScore: 88,
+        cityUseScore: 75,
+        roadTripScore: 87,
+        familyUseScore: 88,
+        firstCarScore: 50,
+        fipePrice: 102000,
+        askingPrice: 99000,
+        priceDiffVsFipe: -3000,
+        mileage: 75000,
+        region: "Rio de Janeiro - RJ",
+        source: "OLX",
+        imageUrl: "https://images.unsplash.com/photo-1567818735868-e71b99932e29?w=500&q=80"
+      },
+      {
+        vehicleId: "fiat-toro-freedom-2018-1",
+        brand: "Fiat",
+        model: "Toro",
+        trim: "Freedom 1.8 E.torQ",
+        category: "pickup",
+        yearModel: 2018,
+        yearFabrication: 2018,
+        fuel: "flex",
+        transmission: "automatic",
+        doors: 4,
+        airConditioning: true,
+        electricWindows: true,
+        electricLocks: true,
+        airbags: true,
+        abs: true,
+        multimedia: true,
+        reverseCamera: true,
+        parkingSensor: true,
+        tractionControl: true,
+        stabilityControl: true,
+        leatherSeats: false,
+        comfortScore: 82,
+        safetyScore: 80,
+        maintenanceCostScore: 68,
+        fuelCostScore: 50,
+        beautyScore: 85,
+        technologyScore: 72,
+        reliabilityScore: 82,
+        resaleScore: 88,
+        cityUseScore: 74,
+        roadTripScore: 83,
+        familyUseScore: 85,
+        firstCarScore: 52,
+        fipePrice: 81000,
+        askingPrice: 79900,
+        priceDiffVsFipe: -1100,
+        mileage: 94000,
+        region: "Salvador - BA",
+        source: "Webmotors",
+        imageUrl: "https://images.unsplash.com/photo-1533512900365-6abad75545bc?w=500&q=80"
+      },
+      {
+        vehicleId: "fiat-strada-adventure-2016-1",
+        brand: "Fiat",
+        model: "Strada",
+        trim: "Adventure 1.8 E.torQ CD",
+        category: "pickup",
+        yearModel: 2016,
+        yearFabrication: 2016,
+        fuel: "flex",
+        transmission: "manual",
+        doors: 3,
+        airConditioning: true,
+        electricWindows: true,
+        electricLocks: true,
+        airbags: true,
+        abs: true,
+        multimedia: true,
+        reverseCamera: false,
+        parkingSensor: true,
+        tractionControl: false,
+        stabilityControl: false,
+        leatherSeats: true,
+        comfortScore: 70,
+        safetyScore: 70,
+        maintenanceCostScore: 84,
+        fuelCostScore: 62,
+        beautyScore: 78,
+        technologyScore: 62,
+        reliabilityScore: 93,
+        resaleScore: 97,
+        cityUseScore: 78,
+        roadTripScore: 75,
+        familyUseScore: 68,
+        firstCarScore: 78,
+        fipePrice: 62000,
+        askingPrice: 64500,
+        priceDiffVsFipe: 2500,
+        mileage: 110000,
+        region: "Ribeirão Preto - SP",
+        source: "OLX",
+        imageUrl: "https://images.unsplash.com/photo-1609521263047-f8f205293f24?w=500&q=80"
+      }
+    ];
+
+    // App Preferences State
+    const state = {
+      comfort: 3,
+      fuel: 3,
+      safety: 3,
+      tech: 3,
+      maint: 3,
+      beauty: 3,
+      
+      // Objective Filters
+      transmission: 'Todos',
+      fuelType: 'Todos',
+      maxPrice: 110000,
+      minYear: 2005,
+      searchQuery: '',
+      
+      // UI Layout Toggles
+      showPriorities: true,
+      showFilters: false,
+      expandedCarId: null,
+      activeIaCarId: null
+    };
+
+    // DOM Elements Cache
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const togglePrioritiesBtn = document.getElementById('togglePrioritiesBtn');
+    const toggleFiltersBtn = document.getElementById('toggleFiltersBtn');
+    const prioritiesSection = document.getElementById('prioritiesSection');
+    const filtersSection = document.getElementById('filtersSection');
+    const resetBtn = document.getElementById('resetBtn');
+    const priceSlider = document.getElementById('priceSlider');
+    const priceLabel = document.getElementById('priceLabel');
+    const yearSlider = document.getElementById('yearSlider');
+    const yearLabel = document.getElementById('yearLabel');
+    const resultsCount = document.getElementById('resultsCount');
+    const activeFiltersIndicator = document.getElementById('activeFiltersIndicator');
+    const vehicleList = document.getElementById('vehicleList');
+
+    // Init App
+    function init() {
+      // Setup range inputs
+      priceSlider.value = state.maxPrice;
+      updatePriceLabel();
+      yearSlider.value = state.minYear;
+      updateYearLabel();
+
+      // Bind slide selector events
+      document.querySelectorAll('.select-blocks').forEach(container => {
+        const key = container.getAttribute('data-key');
+        const initialVal = parseInt(container.getAttribute('data-val')) || 3;
+        state[key] = initialVal;
+        
+        container.querySelectorAll('.weight-block').forEach(block => {
+          block.addEventListener('click', () => {
+            const index = parseInt(block.getAttribute('data-index'));
+            state[key] = index;
+            container.setAttribute('data-val', index);
+            renderPriorityBlocks(container, index);
+            calculateAndRender();
+          });
+        });
+        
+        renderPriorityBlocks(container, initialVal);
+      });
+
+      // Bind search input
+      searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value.trim();
+        if (state.searchQuery.length > 0) {
+          clearSearchBtn.classList.remove('hidden');
+        } else {
+          clearSearchBtn.classList.add('hidden');
+        }
+        calculateAndRender();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        state.searchQuery = '';
+        clearSearchBtn.classList.add('hidden');
+        calculateAndRender();
+      });
+
+      // Headers visibility toggles
+      togglePrioritiesBtn.addEventListener('click', () => {
+        state.showPriorities = !state.showPriorities;
+        if (state.showPriorities) {
+          prioritiesSection.classList.remove('hidden');
+          togglePrioritiesBtn.classList.add('bg-spotify/15', 'text-spotify');
+          togglePrioritiesBtn.classList.remove('bg-charcoal', 'text-white');
+        } else {
+          prioritiesSection.classList.add('hidden');
+          togglePrioritiesBtn.classList.remove('bg-spotify/15', 'text-spotify');
+          togglePrioritiesBtn.classList.add('bg-charcoal', 'text-white');
+        }
+      });
+
+      toggleFiltersBtn.addEventListener('click', () => {
+        state.showFilters = !state.showFilters;
+        if (state.showFilters) {
+          filtersSection.classList.remove('hidden');
+          toggleFiltersBtn.classList.add('bg-tesla/15', 'text-tesla', 'border-tesla');
+          toggleFiltersBtn.classList.remove('bg-charcoal', 'text-white', 'border-cardBorder');
+        } else {
+          filtersSection.classList.add('hidden');
+          toggleFiltersBtn.classList.remove('bg-tesla/15', 'text-tesla', 'border-tesla');
+          toggleFiltersBtn.classList.add('bg-charcoal', 'text-white', 'border-cardBorder');
+        }
+      });
+
+      // Hard filter clickers
+      document.querySelectorAll('[data-transmission]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-transmission]').forEach(b => b.classList.replace('bg-tesla', 'text-slateMuted'));
+          btn.classList.replace('text-slateMuted', 'bg-tesla');
+          btn.classList.add('text-white');
+          state.transmission = btn.getAttribute('data-transmission');
+          calculateAndRender();
+        });
+      });
+
+      document.querySelectorAll('[data-fuel]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-fuel]').forEach(b => b.classList.replace('bg-tesla', 'text-slateMuted'));
+          btn.classList.replace('text-slateMuted', 'bg-tesla');
+          btn.classList.add('text-white');
+          state.fuelType = btn.getAttribute('data-fuel');
+          calculateAndRender();
+        });
+      });
+
+      priceSlider.addEventListener('input', (e) => {
+        state.maxPrice = parseFloat(e.target.value);
+        updatePriceLabel();
+        calculateAndRender();
+      });
+
+      yearSlider.addEventListener('input', (e) => {
+        state.minYear = parseInt(e.target.value);
+        updateYearLabel();
+        calculateAndRender();
+      });
+
+      // Global Smart Reset
+      resetBtn.addEventListener('click', () => {
+        // Reset state
+        state.comfort = 3;
+        state.fuel = 3;
+        state.safety = 3;
+        state.tech = 3;
+        state.maint = 3;
+        state.beauty = 3;
+        state.transmission = 'Todos';
+        state.fuelType = 'Todos';
+        state.maxPrice = 110000;
+        state.minYear = 2005;
+        state.searchQuery = '';
+        state.expandedCarId = null;
+        state.activeIaCarId = null;
+
+        // Reset visual elements
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        priceSlider.value = 110000;
+        updatePriceLabel();
+        yearSlider.value = 2005;
+        updateYearLabel();
+
+        // Active Buttons reset
+        document.querySelectorAll('[data-transmission]').forEach(b => {
+          b.classList.replace('bg-tesla', 'text-slateMuted');
+          if (b.getAttribute('data-transmission') === 'Todos') b.classList.replace('text-slateMuted', 'bg-tesla');
+        });
+        document.querySelectorAll('[data-fuel]').forEach(b => {
+          b.classList.replace('bg-tesla', 'text-slateMuted');
+          if (b.getAttribute('data-fuel') === 'Todos') b.classList.replace('text-slateMuted', 'bg-tesla');
+        });
+
+        // Priority slide-blocks reset
+        document.querySelectorAll('.select-blocks').forEach(container => {
+          container.setAttribute('data-val', 3);
+          renderPriorityBlocks(container, 3);
+        });
+
+        calculateAndRender();
+      });
+
+      // Initial execution
+      calculateAndRender();
+    }
+
+    function updatePriceLabel() {
+      priceLabel.textContent = formatCurrency(state.maxPrice);
+    }
+
+    // Live rating priorities rendering
+    function updateYearLabel() {
+      yearLabel.textContent = `A partir de ${state.minYear}`;
+    }
+
+    // Helper to render touch blocks in priority selectors
+    function renderPriorityBlocks(container, value) {
+      const labels = ['Irrelevante', 'Baixa', 'Média', 'Alta', 'Extrema'];
+      const parent = container.closest('.slider-group');
+      if (parent) {
+        const labelEl = parent.querySelector('.priority-label');
+        if (labelEl) {
+          labelEl.textContent = labels[value - 1];
+          if (value >= 4) {
+            labelEl.className = "priority-label text-spotify font-extrabold text-[10px] bg-spotify/10 px-2 py-0.5 rounded border border-spotify/20";
+          } else {
+            labelEl.className = "priority-label text-slateMuted font-bold text-[10px] bg-obsidian/65 px-2 py-0.5 rounded border border-cardBorder";
+          }
+        }
+      }
+
+      container.querySelectorAll('.weight-block').forEach(block => {
+        const idx = parseInt(block.getAttribute('data-index'));
+        if (idx <= value) {
+          // Color coding based on priority values
+          if (value <= 2) {
+            block.style.backgroundColor = 'rgba(34, 211, 238, 0.4)';
+          } else if (value === 3) {
+            block.style.backgroundColor = 'rgba(34, 211, 238, 0.7)';
+          } else {
+            block.style.backgroundColor = '#22D3EE';
+          }
+          block.style.borderColor = 'transparent';
+        } else {
+          block.style.backgroundColor = '#050505';
+          block.style.borderColor = 'rgba(255, 255, 255, 0.10)';
+        }
+      });
+    }
+
+    function formatCurrency(amount) {
+      return "R$ " + amount.toLocaleString('pt-BR');
+    }
+
+    // Dynamic sorting & scoring twin logic
+    function calculateAndRender() {
+      const totalWeight = state.comfort + state.fuel + state.safety + state.tech + state.maint + state.beauty;
+      
+      const mappedVehicles = vehicles.map(car => {
+        // Dot product compatibility formula exactly matching Kotlin code
+        const weightedSum = (
+          car.comfortScore * state.comfort +
+          car.fuelCostScore * state.fuel +
+          car.safetyScore * state.safety +
+          car.technologyScore * state.tech +
+          car.maintenanceCostScore * state.maint +
+          car.beautyScore * state.beauty
+        );
+        
+        const compPct = totalWeight > 0 ? (weightedSum / (totalWeight * 100)) * 100 : 100;
+        return {
+          car,
+          score: Math.min(Math.max(compPct, 0), 100)
+        };
+      });
+
+      // Filter
+      const filtered = mappedVehicles.filter(item => {
+        const car = item.car;
+        
+        // Match Search query
+        const matchSearch = state.searchQuery === '' ||
+          car.brand.toLowerCase().includes(state.searchQuery.toLowerCase()) ||
+          car.model.toLowerCase().includes(state.searchQuery.toLowerCase()) ||
+          car.trim.toLowerCase().includes(state.searchQuery.toLowerCase());
+          
+        // Transmission Match
+        let matchTransmission = true;
+        if (state.transmission === 'Automático') {
+          matchTransmission = car.transmission === 'automatic' || car.transmission === 'cvt';
+        } else if (state.transmission === 'Manual') {
+          matchTransmission = car.transmission === 'manual';
+        }
+
+        // Fuel Type Match
+        let matchFuel = true;
+        if (state.fuelType === 'Flex') {
+          matchFuel = car.fuel === 'flex';
+        } else if (state.fuelType === 'Gasolina') {
+          matchFuel = car.fuel === 'gasoline';
+        }
+
+        // Hard Price limit
+        const matchPrice = car.fipePrice <= state.maxPrice;
+
+        // Year limit
+        const matchYear = car.yearModel >= state.minYear;
+
+        return matchSearch && matchTransmission && matchFuel && matchPrice && matchYear;
+      });
+
+      // Sort descending by match score
+      filtered.sort((a, b) => b.score - a.score);
+
+      // Render Active filters indicator
+      const hasActiveFilters = state.transmission !== 'Todos' || state.fuelType !== 'Todos' || state.maxPrice < 110000 || state.minYear > 2005 || state.searchQuery.length > 0;
+      if (hasActiveFilters) {
+        activeFiltersIndicator.classList.remove('hidden');
+      } else {
+        activeFiltersIndicator.classList.add('hidden');
+      }
+
+      // Update total found text
+      resultsCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'carro encontrado' : 'carros encontrados'}`;
+
+      // Render cards
+      renderList(filtered);
+    }
+
+    function renderList(list) {
+      if (list.length === 0) {
+        vehicleList.innerHTML = `
+          <div class="py-12 flex flex-col items-center justify-center space-y-3 px-4 text-center">
+            <svg class="w-12 h-12 text-slateMuted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <h3 class="text-white font-bold text-sm">Nenhum carro atende a todos os critérios.</h3>
+            <p class="text-xs text-slateMuted max-w-xs">Tente flexibilizar os filtros ou ajustar as barras de prioridade para encontrar combinações.</p>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+      list.forEach((item, index) => {
+        const car = item.car;
+        const score = Math.round(item.score);
+        const rank = index + 1;
+        const isFirst = rank === 1;
+        
+        let rankColor = '#8E9196'; // default
+        if (rank === 1) rankColor = '#FACC15';
+        if (rank === 2) rankColor = '#C0C0C0';
+        if (rank === 3) rankColor = '#CD7F32';
+
+        const isExpanded = state.expandedCarId === car.vehicleId;
+        const isIaActive = state.activeIaCarId === car.vehicleId;
+
+        // Radial ring color matching
+        let ringColor = 'stroke-slate-700';
+        if (score >= 80) ringColor = 'stroke-spotify';
+        else if (score >= 60) ringColor = 'stroke-spotify/60';
+
+        html += `
+          <div class="bg-charcoal rounded-2xl overflow-hidden border ${isFirst ? 'border-spotify/50 shadow-[0_0_20px_rgba(34,211,238,0.12)]' : 'border-cardBorder'} transition-all duration-200">
+            <!-- Normal Main Card Container -->
+            <div class="p-3 flex items-center space-x-3 cursor-pointer" onclick="toggleCardexpand('${car.vehicleId}')">
+              
+              <!-- Left image with medals badges -->
+              <div class="relative w-24 h-24 rounded-xl bg-obsidian overflow-hidden flex-shrink-0">
+                <img src="${car.imageUrl}" alt="Foto de ${car.brand} ${car.model}" class="w-full h-full object-cover">
+                
+                <!-- Rank ribbon -->
+                <div class="absolute top-0 left-0 text-[8px] font-black tracking-wider px-2 py-1 rounded-br-lg uppercase border-r border-b ${isFirst ? 'bg-spotify text-black border-spotify' : 'bg-obsidian/85 text-white/90 border-cardBorder'}" style="color: ${isFirst ? '#000' : rankColor}">
+                  ${isFirst ? '#1 RANKING' : `#${rank} DISCO`}
+                </div>
+
+                <!-- Gear box type badge -->
+                <div class="absolute bottom-0 right-0 text-[7px] font-extrabold tracking-wider bg-black/75 px-1.5 py-0.5 rounded-tl-lg uppercase">
+                  ${car.transmission === 'manual' ? 'MANUAL' : 'AUTOMÁTICO'}
+                </div>
+              </div>
+
+              <!-- Brand model and basic info -->
+              <div class="flex-grow min-w-0">
+                <span class="block text-[9px] tracking-wider font-extrabold text-slateMuted uppercase">${car.brand}</span>
+                <h3 class="font-display font-black text-base text-white truncate leading-tight">${car.model}</h3>
+                <span class="block text-[10px] text-slateMuted truncate mb-1.5">${car.trim}</span>
+                
+                <div class="flex items-center space-x-1.5 text-[10px] font-bold text-slateMuted mb-2">
+                  <span>${car.yearModel}</span>
+                  <span class="w-1 h-1 rounded-full bg-slateMuted/50"></span>
+                  <span class="uppercase">${car.fuel}</span>
+                  <span class="w-1 h-1 rounded-full bg-slateMuted/50"></span>
+                  <span>${Math.round(car.mileage / 1000)}k km</span>
+                </div>
+
+                <div class="flex items-baseline space-x-1">
+                  <span class="text-[9px] text-slateMuted uppercase font-bold">FIPE:</span>
+                  <span class="text-sm font-black text-spotify leading-none">${formatCurrency(car.fipePrice)}</span>
+                </div>
+              </div>
+
+              <!-- Right Score circle -->
+              <div class="flex-shrink-0 flex items-center justify-center relative w-14 h-14">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
+                  <path class="stroke-obsidian" stroke-width="2.5" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                  <path class="${ringColor}" stroke-dasharray="${score}, 100}" stroke-width="2.5" stroke-linecap="round" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                </svg>
+                <div class="absolute flex flex-col items-center">
+                  <span class="text-xs font-black text-white leading-none">${score}%</span>
+                  <span class="text-[6px] font-bold text-slateMuted tracking-wide uppercase leading-none mt-0.5">MATCH</span>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Animated Collapsible Area -->
+            <div class="${isExpanded ? 'block' : 'hidden'} border-t border-cardBorder bg-black/35 p-3.5 space-y-4">
+              
+              <!-- Key Priorities Bars -->
+              <div>
+                <strong class="block text-[8px] font-black tracking-widest text-slateMuted uppercase mb-2">Avaliação de acordo com as preferências:</strong>
+                <div class="space-y-1.5">
+                  ${renderScoreBar("Conforto Geral", car.comfortScore, state.comfort)}
+                  ${renderScoreBar("Economia de Combustível", car.fuelCostScore, state.fuel)}
+                  ${renderScoreBar("Equipamento de Segurança", car.safetyScore, state.safety)}
+                  ${renderScoreBar("Tecnologia e Recursos", car.technologyScore, state.tech)}
+                  ${renderScoreBar("Preço de Manutenção", car.maintenanceCostScore, state.maint)}
+                  ${renderScoreBar("Estética e Design", car.beautyScore, state.beauty)}
+                </div>
+              </div>
+
+              <!-- Highlight Specs Tags -->
+              <div>
+                <strong class="block text-[8px] font-black tracking-widest text-slateMuted uppercase mb-2.5">Equipamentos destaques:</strong>
+                <div class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                  ${renderSpecTag("Ar Condicionado", car.airConditioning)}
+                  ${renderSpecTag("Vidros Elétricos", car.electricWindows)}
+                  ${renderSpecTag("Travas Elétricas", car.electricLocks)}
+                  ${renderSpecTag("Airbags", car.airbags)}
+                  ${renderSpecTag("Freios ABS", car.abs)}
+                  ${renderSpecTag("Central Multimídia", car.multimedia)}
+                  ${renderSpecTag("Câmera de Ré", car.reverseCamera)}
+                  ${renderSpecTag("Sensor Estac.", car.parkingSensor)}
+                  ${renderSpecTag("Controle Tração", car.tractionControl)}
+                  ${renderSpecTag("Bancos Couro", car.leatherSeats)}
+                </div>
+              </div>
+
+              <!-- Deterministic smart summary pitching bubble -->
+              <div class="bg-charcoal border border-cardBorder rounded-xl p-3">
+                <div class="flex items-center justify-between mb-2">
+                  <div class="flex items-center space-x-1.5">
+                    <svg class="w-3.5 h-3.5 text-spotify" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" />
+                    </svg>
+                    <strong class="text-[9px] font-black text-spotify tracking-wider uppercase leading-none">Análise Inteligente de Compatibilidade</strong>
+                  </div>
+                  
+                  <button onclick="toggleIaConsultant(event, '${car.vehicleId}')" class="px-2 py-1 bg-obsidian rounded border ${isIaActive ? 'border-spotify text-spotify' : 'border-cardBorder text-slateMuted'} font-extrabold text-[8px] hover:text-white transition-all">
+                    ${isIaActive ? 'Fechar Consultor' : 'Chamar Consultor IA'}
+                  </button>
+                </div>
+
+                <p class="text-xs text-white leading-relaxed font-semibold">
+                  ${generateDeterministicReview(car)}
+                </p>
+              </div>
+
+              <!-- AI Advisor Dynamic Session Simulated box -->
+              <div class="${isIaActive ? 'block' : 'hidden'} bg-obsidian border border-spotify/30 rounded-xl p-3 space-y-2">
+                <strong class="block text-[8px] font-black text-spotify tracking-wider uppercase">🧠 Chat de Consultoria IA (Simulado em tempo real)</strong>
+                <div class="text-[10px] text-slateMuted leading-relaxed space-y-1.5 font-medium">
+                  <p>
+                    <span class="text-spotify font-extrabold">Consultor:</span> "Analisando o <strong>${car.brand} ${car.model}</strong>... Com o seu orçamento de <strong>${formatCurrency(state.maxPrice)}</strong> e preferência por ano mínimo de <strong>${state.minYear}</strong>:"
+                  </p>
+                  <p>
+                    📌 <strong>Prós do ${car.model}:</strong><br>
+                    • Altíssima confiabilidade mecânica herdada da marca: Nota ${car.reliabilityScore}/100.<br>
+                    • Câmbio ${car.transmission === 'manual' ? 'manual de transmissão fluida que oferece excelente controle esportivo' : 'automático inteligente que otimiza as passagens de marchas em giros baixos'}.<br>
+                    • ${car.fipePrice < car.askingPrice ? "Excelente preço anunciado (abaixo do mercado e da Tabela FIPE)!" : `Valor de mercado extremamente estável para fins de revenda futuras (Score ${car.resaleScore}/100)`}.
+                  </p>
+                  <p>
+                    💡 <strong>O Veredito:</strong><br>
+                    Este carro é uma alternativa fenomenal, unindo proteção excelente com freios ABS e eficiência moderna no motor. Custos gerais de peças cabem no seu orçamento, maximizando a compatibilidade calculada.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Bottom metadata info -->
+              <div class="flex items-center justify-between text-[9px] text-slateMuted font-semibold pt-1 border-t border-cardBorder/40">
+                <span>Local: ${car.region}</span>
+                <span>Anunciado em Webmotors</span>
+              </div>
+
+            </div>
+          </div>
+        `;
+      });
+
+      vehicleList.innerHTML = html;
+    }
+
+    function renderScoreBar(label, val, priority) {
+      const isHighPriority = priority >= 4;
+      return `
+        <div class="flex items-center justify-between text-[10px] font-semibold">
+          <span class="text-slateMuted w-28 truncate">${label}</span>
+          <div class="flex-grow mx-2.5 h-1.5 bg-obsidian rounded overflow-hidden relative">
+            <div class="absolute top-0 left-0 h-full rounded transition-all duration-300 ${isHighPriority ? 'bg-spotify' : 'bg-slateMuted/55'}" style="width: ${val}%"></div>
+          </div>
+          <span class="w-10 text-right ${isHighPriority ? 'text-spotify font-bold' : 'text-slate-400 font-semibold'}">${val}/100</span>
+        </div>
+      `;
+    }
+
+    function renderSpecTag(label, exists) {
+      if (exists) {
+        return `
+          <span class="flex-shrink-0 text-[9px] font-black text-white bg-slate-900 border border-cardBorder px-2.5 py-1 rounded-full uppercase leading-none">
+            ${label}
+          </span>
+        `;
+      } else {
+        return `
+          <span class="flex-shrink-0 text-[9px] font-bold text-slateMuted bg-obsidian/30 border border-cardBorder/35 px-2.5 py-1 rounded-full uppercase leading-none opacity-45">
+            ${label}
+          </span>
+        `;
+      }
+    }
+
+    // Client-side Twin implementation of generateSmartReview (from Kotlin)
+    function generateDeterministicReview(car) {
+      const priorities = [];
+      if (state.fuel >= 4) priorities.push("baixo consumo de combustível");
+      if (state.maint >= 4) priorities.push("manutenção acessível");
+      if (state.comfort >= 4) priorities.push("conforto interno");
+      if (state.safety >= 4) priorities.push("atendimento de segurança");
+      if (state.tech >= 4) priorities.push("item tecnológico");
+      if (state.beauty >= 4) priorities.push("beleza e design moderno");
+
+      const bestSpec = { name: "confiabilidade", score: car.reliabilityScore, text: "que traz robustez absoluta" };
+      const specs = [
+        { name: "economia", score: car.fuelCostScore, text: "com nota de economia espetacular de " + car.fuelCostScore + "/100, ideal para fugir dos aumentos nos combustíveis" },
+        { name: "manutenção", score: car.maintenanceCostScore, text: "com custo de manutenção baixíssimo e mecânica " + car.brand + " super reconhecida no Brasil" },
+        { name: "conforto", score: car.comfortScore, text: "oferecendo excelente isolamento acústico e espaço no habitáculo incomparável para a categoria" },
+        { name: "segurança", score: car.safetyScore, text: "muito bem equipado que traz air-bags e freio ABS, oferecendo segurança de " + car.safetyScore + "/100" },
+        { name: "tecnologia", score: car.technologyScore, text: "trazendo modernidade, multimídia completa e interfaces de tecnologia com nota " + car.technologyScore + "/100" }
+      ];
+
+      let maxSpec = bestSpec;
+      specs.forEach(s => {
+        if (s.score > maxSpec.score) maxSpec = s;
+      });
+
+      const label = `${car.brand} ${car.model} (${car.yearModel})`;
+
+      if (priorities.length === 0) {
+        return `O ${label} ganha destaque por ser um modelo de alto custo-benefício, com destaque em ${maxSpec.name} (${maxSpec.text}) e satisfação de revenda nota ${car.resaleScore}/100 no mercado de usados.`;
+      }
+      if (priorities.includes("baixo consumo de combustível") && car.fuelCostScore >= 80) {
+        return `Para você que prioriza economia extrema, o ${label} entrega até ${car.fuelCostScore}/100 no score de autonomia. Uma das melhores escolhas no Brasil para consumo urbano!`;
+      }
+      if (priorities.includes("manutenção acessível") && car.maintenanceCostScore >= 85) {
+        return `Gastar fortunas na oficina é página virada. O ${label} tem score de manutenção de ${car.maintenanceCostScore}/100. Peças fáceis de encontrar e mão de obra barata em qualquer oficina.`;
+      }
+      if (priorities.includes("conforto interno") && car.comfortScore >= 82) {
+        return `Seu interesse em conforto e conveniência brilha aqui: o ${label} é reconhecido pelo rodar suave, acabamento premium com bancos de costura ergonômica (Score ${car.comfortScore}/100) para viagens confortáveis.`;
+      }
+      if (priorities.includes("atendimento de segurança") && car.safetyScore >= 80) {
+        return `Seus trajetos merecem proteção integral. O ${label} entrega freios eficientes, controle avançado de rodagem e excelente nota de crash safety de ${car.safetyScore}/100.`;
+      }
+
+      return `Combinação excelente! Este ${car.brand} atende em cheio seus interesses de ${priorities.join(', ')}. Destaca-se principalmente em ${maxSpec.name}, ${maxSpec.text}.`;
+    }
+
+    // Toggle items expanding
+    window.toggleCardexpand = function(id) {
+      if (state.expandedCarId === id) {
+        state.expandedCarId = null;
+      } else {
+        state.expandedCarId = id;
+      }
+      calculateAndRender();
+    };
+
+    // Toggle IA assistant expandable box
+    window.toggleIaConsultant = function(event, id) {
+      event.stopPropagation(); // prevent card collapse
+      if (state.activeIaCarId === id) {
+        state.activeIaCarId = null;
+      } else {
+        state.activeIaCarId = id;
+      }
+      calculateAndRender();
+    };
+
+    // Run init on load
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

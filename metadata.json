@@ -1,0 +1,6 @@
+{
+  "name": "Recomendador de Carros Usados",
+  "description": "Descubra e compare carros usados no Brasil de forma inteligente, ordenando por compatibilidade em tempo real com base no que você mais valoriza (conforto, economia, segurança, tecnologia, manutenção e beleza).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
